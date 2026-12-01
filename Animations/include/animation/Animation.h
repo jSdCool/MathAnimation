@@ -118,6 +118,23 @@ namespace MathAnim
 		"Animate Scale"
 		);
 
+	constexpr auto _animationToolTips = fixedSizeArray<const char*, (size_t)AnimTypeV1::Length>(
+		"",
+		"Moves an object to the specified position",
+		"Renders the outline of the object/children and then fills in the shapes",
+		"Create in reverse",
+		"Fade the object in",
+		"Fade the object out",
+		"Morphs one object/children into another object/children",
+		"NOT IMPLEMENTED",
+		"NOT IMPLEMENTED",
+		"NOT IMPLEMENTED",
+		"NOT IMPLEMENTED",
+		"BROKEN",
+		"Plays an animation where a line surrounds the object/children then disappears",
+		"Interpolates the object scale"
+		);
+
 	enum class PlaybackType : uint8
 	{
 		None = 0,
@@ -335,6 +352,7 @@ namespace MathAnim
 		static inline bool appliesToChildren(AnimTypeV1 type) { g_logger_assert((size_t)type < (size_t)AnimTypeV1::Length, "Type name out of bounds."); return _appliesToChildrenData[(size_t)type]; }
 		static inline bool isAnimationGroup(AnimTypeV1 type) { g_logger_assert((size_t)type < (size_t)AnimTypeV1::Length, "Type name out of bounds."); return _isAnimationGroupData[(size_t)type]; }
 		static inline const char* getAnimationName(AnimTypeV1 type) { g_logger_assert((size_t)type < (size_t)AnimTypeV1::Length, "Type name out of bounds."); return _animationTypeNames[(size_t)type]; }
+		static inline std::string getAnimationToolTip(AnimTypeV1 type){g_logger_assert((size_t)type < (size_t)AnimTypeV1::Length, "Type name out of bounds."); return _animationToolTips[(size_t)type];}
 	};
 
 	enum class AnimObjectStatus : uint8

@@ -49,7 +49,8 @@ namespace MathAnim
 				if (ImGui::IsItemHovered())
 				{
 					ImGui::BeginTooltip();
-					ImGui::Text("TODO: Implement a preview window to show what this does.");
+
+					ImGui::Text("%s",(Animation::getAnimationToolTip(static_cast<AnimTypeV1>(i))+"\nTODO: Implement a preview window to show what this does.").c_str());
 					ImGui::EndTooltip();
 				}
 			}
