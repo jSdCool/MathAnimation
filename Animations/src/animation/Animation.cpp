@@ -177,7 +177,7 @@ namespace MathAnim
 			if (animateScaleObj)
 			{
 				const Vec2& target = this->as.animateScale.target;
-				const Vec2& source = this->as.animateScale.source;
+				const Vec2 source =  CMath::vector2From3(animateScaleObj->scale);
 				animateScaleObj->scale = Vec3{
 					((target.x - source.x) * t) + source.x,
 					((target.y - source.y) * t) + source.y,
