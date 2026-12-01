@@ -41,6 +41,8 @@ cmake ..
 popd 
 ```
 
+If you encounter cmake version errors, you will need to append the following command line option to the cmake command `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` replacing 3.5 with the required version number
+
 Then open the project `build/MathAnimationsPrj.sln` or compile it from the command line using the MSVC developer's prompt.
 
 > _NOTE_: If you want to build the project without launching Visual Studio run `msbuild MathAnimationsPrj.sln` in a command prompt for Visual Studio.
