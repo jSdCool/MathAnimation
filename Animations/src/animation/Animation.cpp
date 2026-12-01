@@ -188,7 +188,9 @@ namespace MathAnim
 		break;
 		case AnimTypeV1::Shift:
 		{
-			if (obj)
+			if (obj && obj->parentId == NULL_ANIM_OBJECT)//also check if this object has no children
+			//this is necessary because a transformation applied to the parent is automatically copied to the children
+			//due to the way the object input works for shift this transformation would then be double applied to the children
 			{
 				obj->position += (this->as.modifyVec3.target * t);
 			}

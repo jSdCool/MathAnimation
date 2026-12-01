@@ -130,7 +130,7 @@ namespace MathAnim
 		"NOT IMPLEMENTED",
 		"NOT IMPLEMENTED",
 		"NOT IMPLEMENTED",
-		"BROKEN",
+		"Moves shapes relative to their current position",
 		"Plays an animation where a line surrounds the object/children then disappears",
 		"Interpolates the object scale"
 		);
@@ -161,7 +161,7 @@ namespace MathAnim
 		false, // AnimateStrokeColor,
 		false, // AnimateFillColor,
 		false, // AnimateStrokeWidth,
-		false, // Shift,
+		true, // Shift, This is necessary because of how the objects are configured to work with the shift animation.
 		false, // Circumscribe
 		false  // AnimateScale
 		);
