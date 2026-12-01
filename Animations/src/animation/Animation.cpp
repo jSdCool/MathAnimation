@@ -162,7 +162,7 @@ namespace MathAnim
 			if (moveToObj)
 			{
 				const Vec3& target = this->as.moveTo.target;
-				const Vec3& source = this->as.moveTo.source;
+				const Vec3& source = moveToObj->position;
 				moveToObj->position = Vec3{
 					((target.x - source.x) * t) + source.x,
 					((target.y - source.y) * t) + source.y,
