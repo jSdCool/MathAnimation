@@ -1679,6 +1679,7 @@ namespace MathAnim
 				// NOTE: These are animations
 			case Vec3PropType::ModifyAnimationVec3Target:
 			case Vec3PropType::MoveToTargetPos:
+			case Vec3PropType::RotateToTargetPos:
 				break;
 			}
 			AnimationManager::updateObjectState(am, this->objId);
@@ -1696,6 +1697,10 @@ namespace MathAnim
 			case Vec3PropType::MoveToTargetPos:
 				assertCorrectType(anim, AnimTypeV1::MoveTo);
 				anim->as.moveTo.target = this->newVec;
+				break;
+			case Vec3PropType::RotateToTargetPos:
+				assertCorrectType(anim, AnimTypeV1::RotateTo);
+				anim->as.animateRotate.target = this->newVec;
 				break;
 				// NOTE: These are anim objects
 			case Vec3PropType::Position:
@@ -1732,6 +1737,7 @@ namespace MathAnim
 				// NOTE: These are animations
 			case Vec3PropType::ModifyAnimationVec3Target:
 			case Vec3PropType::MoveToTargetPos:
+			case Vec3PropType::RotateToTargetPos:
 				break;
 			}
 			AnimationManager::updateObjectState(am, this->objId);
@@ -1749,6 +1755,10 @@ namespace MathAnim
 			case Vec3PropType::MoveToTargetPos:
 				assertCorrectType(anim, AnimTypeV1::MoveTo);
 				anim->as.moveTo.target = this->oldVec;
+				break;
+			case Vec3PropType::RotateToTargetPos:
+				assertCorrectType(anim, AnimTypeV1::RotateTo);
+				anim->as.animateRotate.target = this->oldVec;
 				break;
 				// NOTE: These are anim objects
 			case Vec3PropType::Position:
@@ -2060,6 +2070,10 @@ namespace MathAnim
 				assertCorrectType(anim, AnimTypeV1::Circumscribe);
 				anim->as.circumscribe.obj = newTarget;
 				break;
+			case  AnimDragDropType::AnimateRotateTarget:
+				assertCorrectType(anim, AnimTypeV1::RotateTo);
+				anim->as.animateRotate.object = newTarget;
+				break;
 			}
 		}
 	}
@@ -2093,7 +2107,13 @@ namespace MathAnim
 				assertCorrectType(anim, AnimTypeV1::Circumscribe);
 				anim->as.circumscribe.obj = oldTarget;
 				break;
+			case AnimDragDropType::AnimateRotateTarget:
+				assertCorrectType(anim, AnimTypeV1::RotateTo);
+				anim->as.animateRotate.object = oldTarget;
+				break;
 			}
+
+
 		}
 	}
 

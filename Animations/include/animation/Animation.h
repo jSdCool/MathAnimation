@@ -102,37 +102,37 @@ namespace MathAnim
 	};
 
 	constexpr auto _animationTypeNames = fixedSizeArray<const char*, (size_t)AnimTypeV1::Length>(
-		"None",
-		"Move To",
-		"Create",
-		"Un-Create",
-		"Fade In",
-		"Fade Out",
-		"Replacement Transform",
-		"Rotate To",
-		"Animate Stroke Color",
-		"Animate Fill Color",
-		"Animate Stroke Width",
-		"Shift",
-		"Circumscribe",
-		"Animate Scale"
+		"None", //None = 0,
+		"Move To", //MoveTo,
+		"Create", //Create,
+		"Un-Create", //UnCreate,
+		"Fade In", //FadeIn,
+		"Fade Out", //FadeOut,
+		"Replacement Transform", //Transform,
+		"Rotate To", //RotateTo,
+		"Animate Stroke Color", //AnimateStrokeColor,
+		"Animate Fill Color", //AnimateFillColor,
+		"Animate Stroke Width", //AnimateStrokeWidth,
+		"Shift", //Shift,
+		"Circumscribe", //Circumscribe,
+		"Animate Scale" //AnimateScale,
 		);
 
 	constexpr auto _animationToolTips = fixedSizeArray<const char*, (size_t)AnimTypeV1::Length>(
-		"",
-		"Moves an object to the specified position",
-		"Renders the outline of the object/children and then fills in the shapes",
-		"Create in reverse",
-		"Fade the object in",
-		"Fade the object out",
-		"Morphs one object/children into another object/children",
-		"NOT IMPLEMENTED",
-		"NOT IMPLEMENTED",
-		"NOT IMPLEMENTED",
-		"NOT IMPLEMENTED",
-		"Moves shapes relative to their current position",
-		"Plays an animation where a line surrounds the object/children then disappears",
-		"Interpolates the object scale"
+		"", // None = 0,
+		"Moves an object to the specified position", // MoveTo,
+		"Renders the outline of the object/children and then fills in the shapes", // Create,
+		"Create in reverse", // UnCreate,
+		"Fade the object in", // FadeIn,
+		"Fade the object out", // FadeOut,
+		"Morphs one object/children into another object/children", // Transform,
+		"Rotate an object to a specified angle", // RotateTo,
+		"NOT IMPLEMENTED", // AnimateStrokeColor,
+		"NOT IMPLEMENTED", // AnimateFillColor,
+		"NOT IMPLEMENTED", // AnimateStrokeWidth,
+		"Moves shapes relative to their current position", // Shift,
+		"Plays an animation where a line surrounds the object/children then disappears", // Circumscribe,
+		"Interpolates the object scale" // AnimateScale,
 		);
 
 	enum class PlaybackType : uint8
@@ -242,6 +242,15 @@ namespace MathAnim
 		static AnimateScaleData legacy_deserialize(RawMemory& memory);
 	};
 
+	struct AnimateRotateData {
+		Vec3 source;
+		Vec3 target;
+		AnimObjId object;
+
+		void serialize(nlohmann::json& j) const;
+		static AnimateRotateData deserialize(const nlohmann::json& j, uint32 version);
+	};
+
 	enum class CircumscribeShape : uint8
 	{
 		Rectangle = 0,
@@ -313,6 +322,7 @@ namespace MathAnim
 			MoveToData moveTo;
 			Circumscribe circumscribe;
 			AnimateScaleData animateScale;
+			AnimateRotateData animateRotate;
 		} as;
 
 		// Apply the animation state using a interpolation t value

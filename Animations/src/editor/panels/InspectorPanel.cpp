@@ -56,7 +56,7 @@ namespace MathAnim
 		static bool handleAnimateScaleInspector(AnimationManagerData* am, Animation* animation);
 		static bool handleTransformAnimation(AnimationManagerData* am, Animation* animation);
 		static bool handleShiftInspector(Animation* animation);
-		static bool handleRotateToAnimationInspector(Animation* animation);
+		static bool handleRotateToAnimationInspector(AnimationManagerData* am, Animation* animation);
 		static bool handleAnimateStrokeColorAnimationInspector(Animation* animation);
 		static bool handleAnimateFillColorAnimationInspector(Animation* animation);
 		static bool handleCircumscribeInspector(AnimationManagerData* am, Animation* animation);
@@ -623,7 +623,7 @@ namespace MathAnim
 					anyPropertyChanged = anyPropertyChanged || handleShiftInspector(animation);
 					break;
 				case AnimTypeV1::RotateTo:
-					anyPropertyChanged = anyPropertyChanged || handleRotateToAnimationInspector(animation);
+					anyPropertyChanged = anyPropertyChanged || handleRotateToAnimationInspector(am, animation);
 					break;
 				case AnimTypeV1::AnimateFillColor:
 					anyPropertyChanged = anyPropertyChanged || handleAnimateFillColorAnimationInspector(animation);
@@ -1298,11 +1298,30 @@ namespace MathAnim
 			return anyPropertyChanged;
 		}
 
-		static bool handleRotateToAnimationInspector(Animation* animation)
+		static bool handleRotateToAnimationInspector(AnimationManagerData* am, Animation* animation)
 		{
 			bool anyPropertyChanged = false;
 
-			if (auto res = ImGuiExtended::DragFloat3Ex(": Target Rotation##AnimateRotation", &animation->as.modifyVec3.target);
+			//the object selection
+			if (auto res = ImGuiExtended::AnimObjDragDropInputBoxEx(": Object##AnimateRotateObjectTarget", am, &animation->as.animateRotate.object, animation->id);
+				ANY_EDIT)
+			{
+				anyPropertyChanged = true;
+
+				if (FINISHED_EDITING)
+				{
+					UndoSystem::animDragDropInput(
+						Application::getUndoSystem(),
+						res.ogData,
+						animation->as.animateRotate.object,
+						animation->id,
+						AnimDragDropType::AnimateRotateTarget
+					);
+				}
+			}
+
+			//the value selection
+			if (auto res = ImGuiExtended::DragFloat3Ex(": Target Rotation##AnimateRotation", &animation->as.animateRotate.target);
 				ANY_EDIT)
 			{
 				anyPropertyChanged = true;
@@ -1313,8 +1332,8 @@ namespace MathAnim
 						Application::getUndoSystem(),
 						animation->id,
 						res.ogData,
-						animation->as.modifyVec3.target,
-						Vec3PropType::ModifyAnimationVec3Target
+						animation->as.animateRotate.target,
+						Vec3PropType::RotateToTargetPos
 					);
 				}
 			}

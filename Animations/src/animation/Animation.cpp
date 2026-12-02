@@ -198,9 +198,17 @@ namespace MathAnim
 		break;
 		case AnimTypeV1::RotateTo:
 		{
-			if (obj)
+			AnimObject* animateRotateObj = AnimationManager::getMutableObject(am, this->as.animateRotate.object);
+			if (animateRotateObj)
 			{
-				obj->rotation = this->as.modifyVec3.target;
+				const Vec3& target = this->as.animateRotate.target;
+				const Vec3 source = animateRotateObj->rotation;
+				//perhaps a better rotation lerp algorithm would be better
+				animateRotateObj->rotation = Vec3{
+					((target.x - source.x) * t) + source.x,
+					((target.y - source.y) * t) + source.y,
+					((target.z - source.z) * t) + source.z
+				};
 			}
 		}
 		break;
@@ -263,6 +271,7 @@ namespace MathAnim
 		}
 	}
 
+	//compute the state of the object after the animation ahs completed? but maby seems unnecessary. or perhaps this was for setting the source param?
 	void Animation::calculateKeyframesForObj(AnimationManagerData* am, AnimObjId animObjId)
 	{
 		AnimObject* obj = AnimationManager::getMutableObject(am, animObjId);
@@ -441,8 +450,10 @@ namespace MathAnim
 			// NOP
 			break;
 		case AnimTypeV1::Shift:
-		case AnimTypeV1::RotateTo:
 			SERIALIZE_VEC(memory, this, as.modifyVec3.target);
+			break;
+		case AnimTypeV1::RotateTo:
+			SERIALIZE_OBJECT(memory, this, as.animateRotate);
 			break;
 		case AnimTypeV1::AnimateFillColor:
 		case AnimTypeV1::AnimateStrokeColor:
@@ -587,6 +598,32 @@ namespace MathAnim
 		res.target = CMath::legacy_deserializeVec2(memory);
 		memory.read<AnimObjId>(&res.object);
 		return res;
+	}
+
+	void AnimateRotateData::serialize(nlohmann::json &memory) const {
+		SERIALIZE_VEC(memory, this, source);
+		SERIALIZE_VEC(memory, this, target);
+		SERIALIZE_ID(memory, this, object);
+	}
+
+	AnimateRotateData AnimateRotateData::deserialize(const nlohmann::json &memory, uint32 version) {
+		switch (version)
+		{
+			case 2:
+			case 3:
+			{
+				AnimateRotateData res = {};
+				DESERIALIZE_VEC3(&res, source, memory, (Vec3{ 0, 0 ,0}));
+				DESERIALIZE_VEC3(&res, target, memory, (Vec3{ 0, 0 , 0}));
+				DESERIALIZE_ID(&res, object, memory);
+				return res;
+			}
+			break;
+			default:
+				break;
+		}
+		g_logger_warning("AnimateRotateData serialized with unknown version '{}'", version);
+		return {};
 	}
 
 	void Circumscribe::render(const AnimObject& parent) const
@@ -802,6 +839,8 @@ namespace MathAnim
 			// NOP
 			break;
 		case AnimTypeV1::RotateTo:
+			DESERIALIZE_OBJECT(&res, as.animateRotate, AnimateRotateData, version, j);
+			break;
 		case AnimTypeV1::Shift:
 			DESERIALIZE_VEC3(&res, as.modifyVec3.target, j, (Vec3{ 0, 0, 0 }));
 			break;
@@ -963,7 +1002,8 @@ namespace MathAnim
 			res.as.animateScale.target = Vec2{ 0.5f, 0.5f };
 			break;
 		case AnimTypeV1::RotateTo:
-			res.as.modifyVec3.target = Vec3{ 0.0f, 0.0f, 0.0f };
+			res.as.animateRotate.target = Vec3{ 0.0f, 0.0f, 0.0f };
+			res.as.animateRotate.source = Vec3{ 0.0f, 0.0f, 0.0f };
 			break;
 		case AnimTypeV1::Shift:
 			res.as.modifyVec3.target = Vec3{ 0.0f, 1.0f, 0.0f };

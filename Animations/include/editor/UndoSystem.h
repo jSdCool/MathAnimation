@@ -46,7 +46,8 @@ namespace MathAnim
 		// Axis
 		AxisAxesLength,
 		// Animations
-		MoveToTargetPos
+		MoveToTargetPos,
+		RotateToTargetPos,
 	};
 
 	enum class Vec4PropType : uint8
@@ -140,6 +141,8 @@ namespace MathAnim
 		AnimateScaleTarget,
 		// Circumscribe
 		CircumscribeTarget,
+		// Rotate
+		AnimateRotateTarget,
 	};
 
 	enum class BoolPropType : uint8
