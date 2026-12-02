@@ -128,8 +128,19 @@ namespace MathAnim
 		{
 			if (obj)
 			{
-				obj->percentCreated = 1.0f - t;
-				obj->fillColor.a = (uint8)((1.0f - t) * 255.0f);
+				float rt = 1.0f-t; // reverse T
+				obj->percentCreated = rt;
+				// Start the fade out after 20% of the drawing is complete
+				constexpr float fadeInStart = 0.8f;
+				float amountToFadeIn = ((rt - fadeInStart) / (1.0f - fadeInStart));
+				float percentToFadeIn = glm::max(glm::min(amountToFadeIn, 1.0f), 0.0f);
+				obj->fillColor.a = (uint8)(percentToFadeIn * (float)obj->fillColor.a);
+
+				if (obj->strokeWidth <= 0.0f)
+				{
+					obj->strokeColor.a = (uint8)((1.0f - percentToFadeIn) * 255.0f);
+				}
+				// obj->fillColor.a = (uint8)((1.0f - t) * 255.0f);
 			}
 		}
 		break;
