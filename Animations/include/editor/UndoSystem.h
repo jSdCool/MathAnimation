@@ -17,6 +17,7 @@ namespace MathAnim
 		StrokeColor,
 		// Generic
 		AnimateU8Vec4Target,
+		AnimateColorTarget,
 	};
 
 	enum class Vec2PropType : uint8
@@ -143,6 +144,8 @@ namespace MathAnim
 		CircumscribeTarget,
 		// Rotate
 		AnimateRotateTarget,
+		// color animations
+		AnimateColorTarget
 	};
 
 	enum class BoolPropType : uint8

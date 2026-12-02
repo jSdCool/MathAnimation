@@ -21,6 +21,11 @@ namespace MathAnim
 		g_logger_assert(anim->type == expectedType, "Animation is invalid type. Expected '{}', got '{}'.", expectedType, anim->type);
 	}
 
+	static inline void assertCorrectType(Animation const* anim, AnimTypeV1 expectedType, AnimTypeV1 expectedType2)
+	{
+		g_logger_assert(anim->type == expectedType || anim->type == expectedType2, "Animation is invalid type. Expected '{}', got '{}'.", expectedType, anim->type);
+	}
+
 	static inline bool assertAnimIsModifyVec3Type(Animation const* anim)
 	{
 		switch (anim->type)
@@ -1046,6 +1051,10 @@ namespace MathAnim
 				assertAnimIsModifyU8Vec4Type(anim);
 				anim->as.modifyU8Vec4.target = this->newVec;
 				break;
+			case U8Vec4PropType::AnimateColorTarget:
+				assertAnimIsModifyU8Vec4Type(anim);
+				anim->as.animateColor.target = this->newVec;
+				break;
 				// NOTE: These are anim objects
 			case U8Vec4PropType::FillColor:
 			case U8Vec4PropType::StrokeColor:
@@ -1084,6 +1093,10 @@ namespace MathAnim
 			case U8Vec4PropType::AnimateU8Vec4Target:
 				assertAnimIsModifyU8Vec4Type(anim);
 				anim->as.modifyU8Vec4.target = this->oldVec;
+				break;
+			case U8Vec4PropType::AnimateColorTarget:
+				assertAnimIsModifyU8Vec4Type(anim);
+				anim->as.animateColor.target = this->oldVec;
 				break;
 				// NOTE: These are anim objects
 			case U8Vec4PropType::FillColor:
@@ -2074,6 +2087,10 @@ namespace MathAnim
 				assertCorrectType(anim, AnimTypeV1::RotateTo);
 				anim->as.animateRotate.object = newTarget;
 				break;
+			case AnimDragDropType::AnimateColorTarget:
+				assertCorrectType(anim, AnimTypeV1::AnimateFillColor, AnimTypeV1::AnimateStrokeColor);
+				anim->as.animateColor.object = newTarget;
+				break;
 			}
 		}
 	}
@@ -2110,6 +2127,10 @@ namespace MathAnim
 			case AnimDragDropType::AnimateRotateTarget:
 				assertCorrectType(anim, AnimTypeV1::RotateTo);
 				anim->as.animateRotate.object = oldTarget;
+				break;
+			case AnimDragDropType::AnimateColorTarget:
+				assertCorrectType(anim, AnimTypeV1::AnimateFillColor, AnimTypeV1::AnimateStrokeColor);
+				anim->as.animateColor.object = oldTarget;
 				break;
 			}
 

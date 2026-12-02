@@ -128,7 +128,7 @@ namespace MathAnim
 		"Morphs one object/children into another object/children", // Transform,
 		"Rotate an object to a specified angle", // RotateTo,
 		"NOT IMPLEMENTED", // AnimateStrokeColor,
-		"NOT IMPLEMENTED", // AnimateFillColor,
+		"Fade the object color to a different color", // AnimateFillColor,
 		"NOT IMPLEMENTED", // AnimateStrokeWidth,
 		"Moves shapes relative to their current position", // Shift,
 		"Plays an animation where a line surrounds the object/children then disappears", // Circumscribe,
@@ -251,6 +251,14 @@ namespace MathAnim
 		static AnimateRotateData deserialize(const nlohmann::json& j, uint32 version);
 	};
 
+	struct AnimateColorData {
+		glm::u8vec4 target;
+		AnimObjId object;
+
+		void serialize(nlohmann::json& j) const;
+		static AnimateColorData deserialize(const nlohmann::json& j, uint32 version);
+	};
+
 	enum class CircumscribeShape : uint8
 	{
 		Rectangle = 0,
@@ -323,6 +331,7 @@ namespace MathAnim
 			Circumscribe circumscribe;
 			AnimateScaleData animateScale;
 			AnimateRotateData animateRotate;
+			AnimateColorData animateColor;
 		} as;
 
 		// Apply the animation state using a interpolation t value

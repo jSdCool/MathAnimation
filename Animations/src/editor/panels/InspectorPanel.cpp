@@ -58,7 +58,7 @@ namespace MathAnim
 		static bool handleShiftInspector(Animation* animation);
 		static bool handleRotateToAnimationInspector(AnimationManagerData* am, Animation* animation);
 		static bool handleAnimateStrokeColorAnimationInspector(Animation* animation);
-		static bool handleAnimateFillColorAnimationInspector(Animation* animation);
+		static bool handleAnimateFillColorAnimationInspector(AnimationManagerData* am,Animation* animation);
 		static bool handleCircumscribeInspector(AnimationManagerData* am, Animation* animation);
 		static bool handleSquareInspector(AnimObject* object);
 		static bool handleCircleInspector(AnimObject* object);
@@ -626,7 +626,7 @@ namespace MathAnim
 					anyPropertyChanged = anyPropertyChanged || handleRotateToAnimationInspector(am, animation);
 					break;
 				case AnimTypeV1::AnimateFillColor:
-					anyPropertyChanged = anyPropertyChanged || handleAnimateFillColorAnimationInspector(animation);
+					anyPropertyChanged = anyPropertyChanged || handleAnimateFillColorAnimationInspector(am, animation);
 					break;
 				case AnimTypeV1::AnimateStrokeColor:
 					anyPropertyChanged = anyPropertyChanged || handleAnimateStrokeColorAnimationInspector(animation);
@@ -1366,9 +1366,27 @@ namespace MathAnim
 			return anyPropertyChanged;
 		}
 
-		static bool handleAnimateFillColorAnimationInspector(Animation* animation)
+		static bool handleAnimateFillColorAnimationInspector(AnimationManagerData* am, Animation* animation)
 		{
 			bool anyPropertyChanged = false;
+
+			//the object selection
+			if (auto res = ImGuiExtended::AnimObjDragDropInputBoxEx(": Object##AnimateColorObjectTarget", am, &animation->as.animateColor.object, animation->id);
+				ANY_EDIT)
+			{
+				anyPropertyChanged = true;
+
+				if (FINISHED_EDITING)
+				{
+					UndoSystem::animDragDropInput(
+						Application::getUndoSystem(),
+						res.ogData,
+						animation->as.animateColor.object,
+						animation->id,
+						AnimDragDropType::AnimateColorTarget
+					);
+				}
+			}
 
 			if (auto res = ImGuiExtended::ColorEdit4Ex(": Fill Color##AnimateFillColor", &animation->as.modifyU8Vec4.target);
 				ANY_EDIT)
@@ -1382,7 +1400,7 @@ namespace MathAnim
 						animation->id,
 						res.ogData,
 						animation->as.modifyU8Vec4.target,
-						U8Vec4PropType::AnimateU8Vec4Target
+						U8Vec4PropType::AnimateColorTarget
 					);
 				}
 			}

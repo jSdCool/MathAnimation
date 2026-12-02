@@ -214,9 +214,28 @@ namespace MathAnim
 		break;
 		case AnimTypeV1::AnimateFillColor:
 		{
-			if (obj)
+			AnimObject* colorObj = AnimationManager::getMutableObject(am, this->as.animateColor.object);
+			if (colorObj)
 			{
-				obj->fillColor = this->as.modifyU8Vec4.target;
+				const glm::u8vec4& target = this->as.animateColor.target;
+				const glm::u8vec4 source = colorObj->fillColor;
+				glm::u8vec4 result = glm::u8vec4{
+					static_cast<uint8>(static_cast<float>(target.r - source.r) * t)+ source.r,
+					static_cast<uint8>(static_cast<float>(target.g - source.g) * t) + source.g,
+					static_cast<uint8>(static_cast<float>(target.b - source.b) * t) + source.b,
+					static_cast<uint8>(static_cast<float>(target.a - source.a) * t) + source.a
+				};
+				colorObj->fillColor = result;
+				//update the colors for the child objects
+				for (auto it = colorObj->beginBreadthFirst(am); it != colorObj->end(); ++it)
+				{
+					AnimObjId childId = *it;
+					AnimObject* childObj = AnimationManager::getMutableObject(am, childId);
+					if (childObj)
+					{
+						childObj->fillColor = result;
+					}
+				}
 			}
 		}
 		break;
@@ -457,7 +476,7 @@ namespace MathAnim
 			break;
 		case AnimTypeV1::AnimateFillColor:
 		case AnimTypeV1::AnimateStrokeColor:
-			SERIALIZE_VEC(memory, this, as.modifyU8Vec4.target);
+			SERIALIZE_OBJECT(memory, this, as.animateColor);
 			break;
 		case AnimTypeV1::AnimateStrokeWidth:
 			g_logger_warning("TODO: implement me");
@@ -615,6 +634,30 @@ namespace MathAnim
 				AnimateRotateData res = {};
 				DESERIALIZE_VEC3(&res, source, memory, (Vec3{ 0, 0 ,0}));
 				DESERIALIZE_VEC3(&res, target, memory, (Vec3{ 0, 0 , 0}));
+				DESERIALIZE_ID(&res, object, memory);
+				return res;
+			}
+			break;
+			default:
+				break;
+		}
+		g_logger_warning("AnimateRotateData serialized with unknown version '{}'", version);
+		return {};
+	}
+
+	void AnimateColorData::serialize(nlohmann::json &memory) const {
+		SERIALIZE_VEC(memory, this, target);
+		SERIALIZE_ID(memory, this, object);
+	}
+
+	AnimateColorData AnimateColorData::deserialize(const nlohmann::json &memory, uint32 version) {
+		switch (version)
+		{
+			case 2:
+			case 3:
+			{
+				AnimateColorData res = {};
+				DESERIALIZE_U8VEC4(&res, target, memory, (glm::u8vec4{ 0, 0 ,0, 0}));
 				DESERIALIZE_ID(&res, object, memory);
 				return res;
 			}
@@ -846,7 +889,7 @@ namespace MathAnim
 			break;
 		case AnimTypeV1::AnimateFillColor:
 		case AnimTypeV1::AnimateStrokeColor:
-			DESERIALIZE_U8VEC4(&res, as.modifyU8Vec4.target, j, glm::u8vec4(227, 3, 252, 255));
+			DESERIALIZE_OBJECT(&res, as.animateColor, AnimateColorData, version, j);
 			break;
 		case AnimTypeV1::AnimateStrokeWidth:
 			g_logger_warning("TODO: implement me");
@@ -1010,7 +1053,7 @@ namespace MathAnim
 			break;
 		case AnimTypeV1::AnimateFillColor:
 		case AnimTypeV1::AnimateStrokeColor:
-			res.as.modifyU8Vec4.target = glm::u8vec4(0);
+			res.as.animateColor.target = glm::u8vec4(0);
 			break;
 		case AnimTypeV1::AnimateStrokeWidth:
 			g_logger_warning("TODO: Implement me");
