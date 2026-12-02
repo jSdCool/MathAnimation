@@ -127,7 +127,7 @@ namespace MathAnim
 		"Fade the object out", // FadeOut,
 		"Morphs one object/children into another object/children", // Transform,
 		"Rotate an object to a specified angle", // RotateTo,
-		"NOT IMPLEMENTED", // AnimateStrokeColor,
+		"Fade the object outline color to a different color", // AnimateStrokeColor,
 		"Fade the object color to a different color", // AnimateFillColor,
 		"NOT IMPLEMENTED", // AnimateStrokeWidth,
 		"Moves shapes relative to their current position", // Shift,

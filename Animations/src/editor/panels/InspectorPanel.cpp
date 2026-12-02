@@ -57,7 +57,7 @@ namespace MathAnim
 		static bool handleTransformAnimation(AnimationManagerData* am, Animation* animation);
 		static bool handleShiftInspector(Animation* animation);
 		static bool handleRotateToAnimationInspector(AnimationManagerData* am, Animation* animation);
-		static bool handleAnimateStrokeColorAnimationInspector(Animation* animation);
+		static bool handleAnimateStrokeColorAnimationInspector(AnimationManagerData *am, Animation* animation);
 		static bool handleAnimateFillColorAnimationInspector(AnimationManagerData* am,Animation* animation);
 		static bool handleCircumscribeInspector(AnimationManagerData* am, Animation* animation);
 		static bool handleSquareInspector(AnimObject* object);
@@ -629,7 +629,7 @@ namespace MathAnim
 					anyPropertyChanged = anyPropertyChanged || handleAnimateFillColorAnimationInspector(am, animation);
 					break;
 				case AnimTypeV1::AnimateStrokeColor:
-					anyPropertyChanged = anyPropertyChanged || handleAnimateStrokeColorAnimationInspector(animation);
+					anyPropertyChanged = anyPropertyChanged || handleAnimateStrokeColorAnimationInspector(am, animation);
 					break;
 				case AnimTypeV1::AnimateStrokeWidth:
 					//handleAnimateStrokeWidthInspector(animation);
@@ -1342,9 +1342,27 @@ namespace MathAnim
 		}
 
 
-		static bool handleAnimateStrokeColorAnimationInspector(Animation* animation)
+		static bool handleAnimateStrokeColorAnimationInspector(AnimationManagerData *am, Animation* animation)
 		{
 			bool anyPropertyChanged = false;
+
+			//the object selection
+			if (auto res = ImGuiExtended::AnimObjDragDropInputBoxEx(": Object##AnimateColorObjectTarget", am, &animation->as.animateColor.object, animation->id);
+				ANY_EDIT)
+			{
+				anyPropertyChanged = true;
+
+				if (FINISHED_EDITING)
+				{
+					UndoSystem::animDragDropInput(
+						Application::getUndoSystem(),
+						res.ogData,
+						animation->as.animateColor.object,
+						animation->id,
+						AnimDragDropType::AnimateColorTarget
+					);
+				}
+			}
 
 			if (auto res = ImGuiExtended::ColorEdit4Ex(": Stroke Color##AnimateStrokeColor", &animation->as.modifyU8Vec4.target);
 				ANY_EDIT)
@@ -1357,8 +1375,8 @@ namespace MathAnim
 						Application::getUndoSystem(),
 						animation->id,
 						res.ogData,
-						animation->as.modifyU8Vec4.target,
-						U8Vec4PropType::AnimateU8Vec4Target
+						animation->as.animateColor.target,
+						U8Vec4PropType::AnimateColorTarget
 					);
 				}
 			}
@@ -1399,7 +1417,7 @@ namespace MathAnim
 						Application::getUndoSystem(),
 						animation->id,
 						res.ogData,
-						animation->as.modifyU8Vec4.target,
+						animation->as.animateColor.target,
 						U8Vec4PropType::AnimateColorTarget
 					);
 				}

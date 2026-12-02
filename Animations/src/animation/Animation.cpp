@@ -241,9 +241,28 @@ namespace MathAnim
 		break;
 		case AnimTypeV1::AnimateStrokeColor:
 		{
-			if (obj)
+			AnimObject* colorObj = AnimationManager::getMutableObject(am, this->as.animateColor.object);
+			if (colorObj)
 			{
-				obj->strokeColor = this->as.modifyU8Vec4.target;
+				const glm::u8vec4& target = this->as.animateColor.target;
+				const glm::u8vec4 source = colorObj->strokeColor;
+				glm::u8vec4 result = glm::u8vec4{
+					static_cast<uint8>(static_cast<float>(target.r - source.r) * t)+ source.r,
+					static_cast<uint8>(static_cast<float>(target.g - source.g) * t) + source.g,
+					static_cast<uint8>(static_cast<float>(target.b - source.b) * t) + source.b,
+					static_cast<uint8>(static_cast<float>(target.a - source.a) * t) + source.a
+				};
+				colorObj->strokeColor = result;
+				//update the colors for the child objects
+				for (auto it = colorObj->beginBreadthFirst(am); it != colorObj->end(); ++it)
+				{
+					AnimObjId childId = *it;
+					AnimObject* childObj = AnimationManager::getMutableObject(am, childId);
+					if (childObj)
+					{
+						childObj->strokeColor = result;
+					}
+				}
 			}
 		}
 		break;
