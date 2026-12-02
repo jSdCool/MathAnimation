@@ -129,7 +129,7 @@ namespace MathAnim
 		"Rotate an object to a specified angle", // RotateTo,
 		"Fade the object outline color to a different color", // AnimateStrokeColor,
 		"Fade the object color to a different color", // AnimateFillColor,
-		"NOT IMPLEMENTED", // AnimateStrokeWidth,
+		"Animates the outline width of the object as it changes to the set value", // AnimateStrokeWidth,
 		"Moves shapes relative to their current position", // Shift,
 		"Plays an animation where a line surrounds the object/children then disappears", // Circumscribe,
 		"Interpolates the object scale" // AnimateScale,
@@ -259,6 +259,14 @@ namespace MathAnim
 		static AnimateColorData deserialize(const nlohmann::json& j, uint32 version);
 	};
 
+	struct AnimateStrokeData {
+		float targetWidth;
+		AnimObjId object;
+
+		void serialize(nlohmann::json& j) const;
+		static AnimateStrokeData deserialize(const nlohmann::json& j, uint32 version);
+	};
+
 	enum class CircumscribeShape : uint8
 	{
 		Rectangle = 0,
@@ -332,6 +340,7 @@ namespace MathAnim
 			AnimateScaleData animateScale;
 			AnimateRotateData animateRotate;
 			AnimateColorData animateColor;
+			AnimateStrokeData animateStroke;
 		} as;
 
 		// Apply the animation state using a interpolation t value

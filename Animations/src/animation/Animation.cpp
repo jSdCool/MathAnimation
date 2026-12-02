@@ -268,7 +268,24 @@ namespace MathAnim
 		break;
 		case AnimTypeV1::AnimateStrokeWidth:
 		{
-			g_logger_warning("TODO: Implement me");
+			AnimObject* strokeObj = AnimationManager::getMutableObject(am, this->as.animateStroke.object);
+			if (strokeObj)
+			{
+				float target = as.animateStroke.targetWidth;
+				float source = strokeObj->strokeWidth;
+				float result = (target-source)*t + source;
+				strokeObj->strokeWidth = result;
+				//update the stroke for the child objects(if any
+				for (auto it = strokeObj->beginBreadthFirst(am); it != strokeObj->end(); ++it)
+				{
+					AnimObjId childId = *it;
+					AnimObject* childObj = AnimationManager::getMutableObject(am, childId);
+					if (childObj)
+					{
+						childObj->strokeWidth = result;
+					}
+				}
+			}
 		}
 		break;
 		case AnimTypeV1::Circumscribe:
@@ -498,7 +515,7 @@ namespace MathAnim
 			SERIALIZE_OBJECT(memory, this, as.animateColor);
 			break;
 		case AnimTypeV1::AnimateStrokeWidth:
-			g_logger_warning("TODO: implement me");
+			SERIALIZE_OBJECT(memory, this, as.animateStroke);
 			break;
 		case AnimTypeV1::Transform:
 			SERIALIZE_OBJECT(memory, this, as.replacementTransform);
@@ -677,6 +694,30 @@ namespace MathAnim
 			{
 				AnimateColorData res = {};
 				DESERIALIZE_U8VEC4(&res, target, memory, (glm::u8vec4{ 0, 0 ,0, 0}));
+				DESERIALIZE_ID(&res, object, memory);
+				return res;
+			}
+			break;
+			default:
+				break;
+		}
+		g_logger_warning("AnimateRotateData serialized with unknown version '{}'", version);
+		return {};
+	}
+
+	void AnimateStrokeData::serialize(nlohmann::json &memory) const {
+		memory["targetWidth"] = targetWidth;
+		SERIALIZE_ID(memory, this, object);
+	}
+
+	AnimateStrokeData AnimateStrokeData::deserialize(const nlohmann::json &memory, uint32 version) {
+		switch (version)
+		{
+			case 2:
+			case 3:
+			{
+				AnimateStrokeData res = {};
+				res.targetWidth = memory["targetWidth"];
 				DESERIALIZE_ID(&res, object, memory);
 				return res;
 			}
@@ -911,7 +952,7 @@ namespace MathAnim
 			DESERIALIZE_OBJECT(&res, as.animateColor, AnimateColorData, version, j);
 			break;
 		case AnimTypeV1::AnimateStrokeWidth:
-			g_logger_warning("TODO: implement me");
+			DESERIALIZE_OBJECT(&res, as.animateStroke, AnimateStrokeData, version, j);
 			break;
 		case AnimTypeV1::Transform:
 			DESERIALIZE_OBJECT(&res, as.replacementTransform, ReplacementTransformData, version, j);
@@ -1075,7 +1116,7 @@ namespace MathAnim
 			res.as.animateColor.target = glm::u8vec4(0);
 			break;
 		case AnimTypeV1::AnimateStrokeWidth:
-			g_logger_warning("TODO: Implement me");
+			res.as.animateStroke.targetWidth = 0;
 			break;
 		case AnimTypeV1::Circumscribe:
 			res.as.circumscribe = Circumscribe::createDefault();

@@ -1368,6 +1368,7 @@ namespace MathAnim
 			case FloatPropType::LagRatio:
 			case FloatPropType::CircumscribeTimeWidth:
 			case FloatPropType::CircumscribeBufferSize:
+			case FloatPropType::AnimateStrokeTarget:
 				break;
 			}
 			AnimationManager::updateObjectState(am, this->objId);
@@ -1388,6 +1389,10 @@ namespace MathAnim
 			case FloatPropType::CircumscribeBufferSize:
 				assertCorrectType(anim, AnimTypeV1::Circumscribe);
 				anim->as.circumscribe.bufferSize = this->newValue;
+				break;
+			case FloatPropType::AnimateStrokeTarget:
+				assertCorrectType(anim, AnimTypeV1::AnimateStrokeWidth);
+				anim->as.animateStroke.targetWidth = this->newValue;
 				break;
 				// AnimObject types
 			case FloatPropType::StrokeWidth:
@@ -1541,6 +1546,10 @@ namespace MathAnim
 			case FloatPropType::CircumscribeBufferSize:
 				assertCorrectType(anim, AnimTypeV1::Circumscribe);
 				anim->as.circumscribe.bufferSize = this->oldValue;
+				break;
+			case FloatPropType::AnimateStrokeTarget:
+				assertCorrectType(anim, AnimTypeV1::AnimateStrokeWidth);
+				anim->as.animateStroke.targetWidth = this->oldValue;
 				break;
 			case FloatPropType::StrokeWidth:
 			case FloatPropType::CameraFieldOfView:
@@ -2091,6 +2100,10 @@ namespace MathAnim
 				assertCorrectType(anim, AnimTypeV1::AnimateFillColor, AnimTypeV1::AnimateStrokeColor);
 				anim->as.animateColor.object = newTarget;
 				break;
+			case AnimDragDropType::AnimateStrokeTarget:
+				assertCorrectType(anim, AnimTypeV1::AnimateStrokeWidth);
+				anim->as.animateStroke.object = newTarget;
+				break;
 			}
 		}
 	}
@@ -2131,6 +2144,10 @@ namespace MathAnim
 			case AnimDragDropType::AnimateColorTarget:
 				assertCorrectType(anim, AnimTypeV1::AnimateFillColor, AnimTypeV1::AnimateStrokeColor);
 				anim->as.animateColor.object = oldTarget;
+				break;
+			case AnimDragDropType::AnimateStrokeTarget:
+				assertCorrectType(anim, AnimTypeV1::AnimateStrokeWidth);
+				anim->as.animateStroke.object = oldTarget;
 				break;
 			}
 

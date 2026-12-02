@@ -59,6 +59,7 @@ namespace MathAnim
 		static bool handleRotateToAnimationInspector(AnimationManagerData* am, Animation* animation);
 		static bool handleAnimateStrokeColorAnimationInspector(AnimationManagerData *am, Animation* animation);
 		static bool handleAnimateFillColorAnimationInspector(AnimationManagerData* am,Animation* animation);
+		static bool handleAnimateStrokeWidthAnimationInspector(AnimationManagerData* am,Animation* animation);
 		static bool handleCircumscribeInspector(AnimationManagerData* am, Animation* animation);
 		static bool handleSquareInspector(AnimObject* object);
 		static bool handleCircleInspector(AnimObject* object);
@@ -632,8 +633,8 @@ namespace MathAnim
 					anyPropertyChanged = anyPropertyChanged || handleAnimateStrokeColorAnimationInspector(am, animation);
 					break;
 				case AnimTypeV1::AnimateStrokeWidth:
-					//handleAnimateStrokeWidthInspector(animation);
-					g_logger_warning("TODO: Implement me.");
+					anyPropertyChanged = anyPropertyChanged || handleAnimateStrokeWidthAnimationInspector(am, animation);
+
 					break;
 				case AnimTypeV1::Circumscribe:
 					anyPropertyChanged = anyPropertyChanged || handleCircumscribeInspector(am, animation);
@@ -1422,6 +1423,48 @@ namespace MathAnim
 					);
 				}
 			}
+
+			return anyPropertyChanged;
+		}
+
+		bool handleAnimateStrokeWidthAnimationInspector(AnimationManagerData *am, Animation *animation) {
+			bool anyPropertyChanged = false;
+
+			//the object selection
+			if (auto res = ImGuiExtended::AnimObjDragDropInputBoxEx(": Object##AnimateStrokeObjectTarget", am, &animation->as.animateStroke.object, animation->id);
+				ANY_EDIT)
+			{
+				anyPropertyChanged = true;
+
+				if (FINISHED_EDITING)
+				{
+					UndoSystem::animDragDropInput(
+						Application::getUndoSystem(),
+						res.ogData,
+						animation->as.animateColor.object,
+						animation->id,
+						AnimDragDropType::AnimateStrokeTarget
+					);
+				}
+			}
+
+			if (auto res = ImGuiExtended::DragFloatEx(": Width##AnimateStrokeWidth", &animation->as.animateStroke.targetWidth);
+				ANY_EDIT)
+			{
+				anyPropertyChanged = true;
+
+				if (FINISHED_EDITING)
+				{
+					UndoSystem::setFloatProp(
+						Application::getUndoSystem(),
+						animation->id,
+						res.ogData,
+						animation->as.animateStroke.targetWidth,
+						FloatPropType::AnimateStrokeTarget
+					);
+				}
+			}
+
 
 			return anyPropertyChanged;
 		}

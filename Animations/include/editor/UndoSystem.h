@@ -110,6 +110,8 @@ namespace MathAnim
 		AxisFontSizePixels,
 		AxisLabelPadding,
 		AxisLabelStrokeWidth,
+		//Animations
+		AnimateStrokeTarget
 	};
 
 	enum class EnumPropType : uint8
@@ -145,7 +147,9 @@ namespace MathAnim
 		// Rotate
 		AnimateRotateTarget,
 		// color animations
-		AnimateColorTarget
+		AnimateColorTarget,
+		// stroke animation
+		AnimateStrokeTarget
 	};
 
 	enum class BoolPropType : uint8
