@@ -63,7 +63,7 @@ namespace MathAnim
 		}
 	}
 
-	void Animation::applyAnimationToObj(AnimationManagerData* am, AnimObjId animObjId, float t) const
+	void Animation::applyAnimationToObj(AnimationManagerData* am, AnimObjId animObjId, float t, bool isChild) const
 	{
 		AnimObject* obj = AnimationManager::getMutableObject(am, animObjId);
 
@@ -86,9 +86,10 @@ namespace MathAnim
 				{
 					startT = (float)i / (float)children.size() * lagRatio;
 				}
-
+				//calculate a slightly different t value in the case of a lagged start.
+				//Lagged start makes the creation animation look better but may have some negative side effects on color bashed animations
 				float interpolatedT = CMath::mapRange(Vec2{ 0.0f, 1.0f - startT }, Vec2{ 0.0f, 1.0f }, (t - startT));
-				applyAnimationToObj(am, children[i], interpolatedT);
+				applyAnimationToObj(am, children[i], interpolatedT,true);
 			}
 		}
 
@@ -188,8 +189,8 @@ namespace MathAnim
 		break;
 		case AnimTypeV1::Shift:
 		{
-			if (obj && obj->parentId == NULL_ANIM_OBJECT)//also check if this object has no children
-			//this is necessary because a transformation applied to the parent is automatically copied to the children
+			if (obj && !isChild)//also check if this object is not a child of an already moved object
+			//this is necessary because a transformation applied to the parent is automatically effects the children
 			//due to the way the object input works for shift this transformation would then be double applied to the children
 			{
 				obj->position += (this->as.modifyVec3.target * t);

@@ -349,7 +349,7 @@ namespace MathAnim
 		//      beginning of the animation and 1 is the end of the
 		//      animation
 		void applyAnimation(AnimationManagerData* am, float t = 1.0f) const;
-		void applyAnimationToObj(AnimationManagerData* am, AnimObjId animObj, float t = 1.0f) const;
+		void applyAnimationToObj(AnimationManagerData* am, AnimObjId animObj, float t = 1.0f, bool isChild = false) const;
 		void calculateKeyframes(AnimationManagerData* am);
 		void calculateKeyframesForObj(AnimationManagerData* am, AnimObjId animObj);
 

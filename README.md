@@ -98,14 +98,14 @@ Animations (can be found in the `Animations` tab):
 * Move To animation (moves an object to the specified position)
 * Create Animation (renders the outline of the object/children and then fills in the shapes)
 * Un-Create (Create in reverse)
-* Fade In
-* Fade Out
+* Fade In - Set Playback Type to `Synschronus` for multy component items
+* Fade Out - Set Playback Type to `Synschronus` for multy component items
 * Replacement Transform (morphs one object/children into another object/children)
-* Rotate To (NOT IMPLEMENTED)
-* Animate Stroke Color (NOT IMPLEMENTED)
-* Animate Fill Color (NOT IMPLEMENTED)
-* Animate Stroke Width (NOT IMPLEMENTED)
-* Shift (BROKEN)
+* Rotate To (Rotate an object to a specified angle)
+* Animate Stroke Color (Fade the object outline color to a different color)
+* Animate Fill Color (Fade the object color to a different color)
+* Animate Stroke Width (Animates the outline width of the object as it changes to the set value)
+* Shift (Moves shapes relative to their current position)
 * Circumscribe (plays an animation where a line surrounds the object/children then disappears)
 * Animate Scale
 
