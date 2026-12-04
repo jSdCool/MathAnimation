@@ -1,4 +1,5 @@
 #include "renderer/TextureCache.h"
+#include <stb/stb_image.h>
 
 namespace MathAnim
 {
@@ -28,6 +29,61 @@ namespace MathAnim
 			cachedTexturePaths = {};
 			cachedTextures = {};
 			textureHandleCounter = 0;
+		}
+
+		std::vector<TextureHandle> loadGif(const std::string& imageFilepath, const TextureLoadOptions& options) {
+			std::filesystem::path absolutePath = stringToAbsPath(imageFilepath);
+			g_logger_info("Loading gif '{}'", absolutePath);
+
+			std::ifstream gifFileInputStream(absolutePath, std::ios::binary);
+			if (!gifFileInputStream.is_open()) {
+				g_logger_info("Could not open gif file '{}'", absolutePath);
+				return {};
+			}
+			auto fileSize = static_cast<std::streamsize>(std::filesystem::file_size(absolutePath));
+			stbi_uc const *fileDataBuffer = new stbi_uc[fileSize];
+			gifFileInputStream.read((char*)fileDataBuffer, fileSize);
+			gifFileInputStream.close();
+
+			int *delays_ptr = nullptr;
+			int width, height, numberOfFrames, channels;
+			stbi_set_flip_vertically_on_load(true);
+			stbi_uc * pixelData = stbi_load_gif_from_memory(fileDataBuffer,static_cast<int>(fileSize), &delays_ptr, &width, &height, &numberOfFrames, &channels,4);
+
+			if (pixelData == nullptr) {
+				g_logger_error("STB failed to load gif: '{}'\n-> STB Failure Reason: '{}'", absolutePath, stbi_failure_reason());
+				return {};
+			}
+			uint32 frameSize = width * height * channels;
+
+			std::vector<TextureHandle> textureHandles;
+
+			for (int i=0;i<numberOfFrames;i++) {
+				std::filesystem::path loopPath = absolutePath;
+				Texture texture;
+				texture.fileData = pixelData + i*frameSize;
+				texture.magFilter = options.magFilter;
+				texture.minFilter = options.minFilter;
+				texture.wrapS = options.wrapS;
+				texture.wrapT = options.wrapT;
+				texture.width = width;
+				texture.height = height;
+				//apparently very important
+				texture.swizzleFormat[0] = ColorChannel::Red;
+				texture.swizzleFormat[1] = ColorChannel::Green;
+				texture.swizzleFormat[2] = ColorChannel::Blue;
+				texture.swizzleFormat[3] = ColorChannel::Alpha;
+				TextureUtil::generateFromMemory(texture, channels);
+				textureHandles.push_back( cacheTexture(loopPath.append("_"+std::to_string(i)), texture, false));
+				//just for safety, this should no longer be necessary
+				texture.fileData = nullptr;
+			}
+			stbi_image_free(pixelData);
+			if (delays_ptr) {
+				stbi_image_free(delays_ptr);
+			}
+			delete[] fileDataBuffer;
+			return textureHandles;
 		}
 
 		TextureHandle loadTexture(const std::string& imageFilepath, const TextureLoadOptions& options)

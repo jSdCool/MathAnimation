@@ -62,6 +62,7 @@ namespace MathAnim
 		ColorChannel swizzleFormat[4];
 
 		std::filesystem::path path;
+		uint8 * fileData;
 
 		void bind(int textureSlot) const;
 		void unbind() const;
@@ -121,6 +122,7 @@ namespace MathAnim
 		bool byteFormatIsUint64(const Texture& texture);
 
 		void generateFromFile(Texture& texture);
+		void generateFromMemory(Texture& texture, int channels);
 		void generateFromFileLazy(TextureLoadedCallback callback, const Texture& texture);
 		void generateEmptyTexture(Texture& texture);
 	}

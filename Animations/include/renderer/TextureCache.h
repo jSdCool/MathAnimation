@@ -32,6 +32,15 @@ namespace MathAnim
 				WrapMode::None,
 				WrapMode::None
 			});
+		std::vector<TextureHandle> loadGif(
+			const std::string& imageFilepath,
+			const TextureLoadOptions& options = {
+				FilterMode::Linear,
+				FilterMode::Linear,
+				WrapMode::None,
+				WrapMode::None
+			});
+
 		void unloadTexture(TextureHandle handle);
 
 		TextureHandle lazyLoadTexture(

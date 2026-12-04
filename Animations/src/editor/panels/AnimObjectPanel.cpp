@@ -5,6 +5,7 @@
 #include "animation/Animation.h"
 #include "animation/AnimationManager.h"
 #include "utils/FontAwesome.h"
+#include "renderer/TextureCache.h"
 
 #include <imgui.h>
 
@@ -14,10 +15,11 @@ namespace MathAnim
 	{
 		constexpr float buttonHeight = 90.0f;
 		constexpr float animPreviewIconWidth = 115.0f;
-
+		std::vector<TextureHandle> gif;
+		TextureHandle simple;
 		void init()
 		{
-
+			gif = TextureCache::loadGif("./assets/images/move_to.gif");//383 frames
 		}
 
 		void update()
@@ -46,11 +48,12 @@ namespace MathAnim
 				ImVec2 buttonSize = ImGui::GetItemRectSize();
 				ImGui::SameLine();
 				ImGuiExtended::Icon(ICON_FA_QUESTION_CIRCLE, false, buttonSize.y);
-				if (ImGui::IsItemHovered())
-				{
+				if (ImGui::IsItemHovered()) {
 					ImGui::BeginTooltip();
-
+					int frame = ImGui::GetFrameCount()/4;
+					uint32 textureID = TextureCache::getTexture(gif[frame%gif.size()]).graphicsId;
 					ImGui::Text("%s",(Animation::getAnimationToolTip(static_cast<AnimTypeV1>(i))+"\nTODO: Implement a preview window to show what this does.").c_str());
+					ImGui::Image(reinterpret_cast<ImTextureID>(static_cast<intptr_t>(textureID)), ImVec2(256,144), ImVec2(0,0) ,ImVec2(1,1),ImVec4(1, 1, 1, 1));
 					ImGui::EndTooltip();
 				}
 			}
@@ -60,7 +63,9 @@ namespace MathAnim
 
 		void free()
 		{
-
+			for (TextureHandle h : gif) {
+				TextureCache::unloadTexture(h);
+			}
 		}
 	}
 }

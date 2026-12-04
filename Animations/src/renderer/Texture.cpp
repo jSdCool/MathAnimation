@@ -483,7 +483,7 @@ namespace MathAnim
 
 			stbi_set_flip_vertically_on_load(true);
 			unsigned char* pixels = stbi_load(texture.path.string().c_str(), &texture.width, &texture.height, &channels, 0);
-			
+
 			if (pixels == nullptr)
 			{
 				g_logger_error("STB failed to load image: '{}'\n-> STB Failure Reason: '{}'", texture.path, stbi_failure_reason());
@@ -517,6 +517,39 @@ namespace MathAnim
 			GL::texImage2D(GL_TEXTURE_2D, 0, internalFormat, texture.width, texture.height, 0, externalFormat, GL_UNSIGNED_BYTE, pixels);
 
 			stbi_image_free(pixels);
+		}
+
+		void generateFromMemory(Texture& texture,int channels) {
+			g_logger_assert(texture.fileData != nullptr, "Cannot generate texture from memory without a valid data pointer.");
+
+			// stbi_set_flip_vertically_on_load(true);
+			unsigned char* pixels = texture.fileData;
+
+			int bytesPerPixel = channels;
+			if (bytesPerPixel == 4)
+			{
+				texture.format = ByteFormat::RGBA8_UI;
+			}
+			else if (bytesPerPixel == 3)
+			{
+				texture.format = ByteFormat::RGB8_UI;
+			}
+			else
+			{
+				g_logger_warning("Unknown number of channels '{}' in image '{}'.", texture.path, channels);
+				return;
+			}
+
+			GL::genTextures(1, &texture.graphicsId);
+			GL::bindTexture(GL_TEXTURE_2D, texture.graphicsId);
+
+			bindTextureParameters(texture);
+
+			uint32 internalFormat = TextureUtil::toGlSizedInternalFormat(texture.format);
+			uint32 externalFormat = TextureUtil::toGlExternalFormat(texture.format);
+			g_logger_assert(internalFormat != GL_NONE && externalFormat != GL_NONE, "Tried to load image from file, but failed to identify internal format for image '{}'", texture.path);
+			GL::pixelStorei(GL_UNPACK_ALIGNMENT, 1);
+			GL::texImage2D(GL_TEXTURE_2D, 0, internalFormat, texture.width, texture.height, 0, externalFormat, GL_UNSIGNED_BYTE, pixels);
 		}
 
 		// Called async
