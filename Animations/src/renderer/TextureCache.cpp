@@ -60,23 +60,29 @@ namespace MathAnim
 
 			for (int i=0;i<numberOfFrames;i++) {
 				std::filesystem::path loopPath = absolutePath;
-				Texture texture;
-				texture.fileData = pixelData + i*frameSize;
-				texture.magFilter = options.magFilter;
-				texture.minFilter = options.minFilter;
-				texture.wrapS = options.wrapS;
-				texture.wrapT = options.wrapT;
-				texture.width = width;
-				texture.height = height;
-				//apparently very important
-				texture.swizzleFormat[0] = ColorChannel::Red;
-				texture.swizzleFormat[1] = ColorChannel::Green;
-				texture.swizzleFormat[2] = ColorChannel::Blue;
-				texture.swizzleFormat[3] = ColorChannel::Alpha;
-				TextureUtil::generateFromMemory(texture, channels);
-				textureHandles.push_back( cacheTexture(loopPath.append("_"+std::to_string(i)), texture, false));
-				//just for safety, this should no longer be necessary
-				texture.fileData = nullptr;
+				loopPath.append("_"+std::to_string(i));
+				TextureHandle cachedHandle = getCachedTextureFor(loopPath);
+				if (cachedHandle == NULL_TEXTURE_HANDLE) {//18446744073709551615
+					Texture texture;
+					texture.fileData = pixelData + i*frameSize;
+					texture.magFilter = options.magFilter;
+					texture.minFilter = options.minFilter;
+					texture.wrapS = options.wrapS;
+					texture.wrapT = options.wrapT;
+					texture.width = width;
+					texture.height = height;
+					//apparently very important
+					texture.swizzleFormat[0] = ColorChannel::Red;
+					texture.swizzleFormat[1] = ColorChannel::Green;
+					texture.swizzleFormat[2] = ColorChannel::Blue;
+					texture.swizzleFormat[3] = ColorChannel::Alpha;
+					TextureUtil::generateFromMemory(texture, channels);
+					textureHandles.push_back( cacheTexture(loopPath, texture, false));
+					//just for safety, this should no longer be necessary
+					texture.fileData = nullptr;
+				} else {
+					textureHandles.push_back(cachedHandle);
+				}
 			}
 			stbi_image_free(pixelData);
 			if (delays_ptr) {

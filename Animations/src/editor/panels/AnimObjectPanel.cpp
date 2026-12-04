@@ -15,11 +15,27 @@ namespace MathAnim
 	{
 		constexpr float buttonHeight = 90.0f;
 		constexpr float animPreviewIconWidth = 115.0f;
-		std::vector<TextureHandle> gif;
+
+		std::vector<std::vector<TextureHandle>> previewAnimations;
 		TextureHandle simple;
 		void init()
 		{
-			gif = TextureCache::loadGif("./assets/images/move_to.gif");//383 frames
+			// gif = TextureCache::loadGif("./assets/images/move_to.gif");
+			previewAnimations.emplace_back();// None = 0,
+			previewAnimations.push_back(TextureCache::loadGif("./assets/images/move_to.gif"));// MoveTo,
+			previewAnimations.push_back(TextureCache::loadGif("./assets/images/create.gif"));// Create,
+			previewAnimations.push_back(TextureCache::loadGif("./assets/images/un-create.gif"));// UnCreate,
+			previewAnimations.push_back(TextureCache::loadGif("./assets/images/fade in.gif"));// FadeIn,
+			previewAnimations.push_back(TextureCache::loadGif("./assets/images/fade out.gif"));// FadeOut,
+			previewAnimations.push_back(TextureCache::loadGif("./assets/images/replacement.gif"));// Transform, **
+			previewAnimations.push_back(TextureCache::loadGif("./assets/images/rotate.gif"));// RotateTo,
+			previewAnimations.push_back(TextureCache::loadGif("./assets/images/stroke color.gif"));// AnimateStrokeColor,
+			previewAnimations.push_back(TextureCache::loadGif("./assets/images/fill color.gif"));// AnimateFillColor,
+			previewAnimations.push_back(TextureCache::loadGif("./assets/images/stroke width.gif"));// AnimateStrokeWidth,
+			previewAnimations.push_back(TextureCache::loadGif("./assets/images/shift.gif"));// Shift,
+			previewAnimations.push_back(TextureCache::loadGif("./assets/images/circumscribe.gif"));// Circumscribe,
+			previewAnimations.push_back(TextureCache::loadGif("./assets/images/scale.gif"));// AnimateScale,
+			previewAnimations.emplace_back();// Length
 		}
 
 		void update()
@@ -50,9 +66,10 @@ namespace MathAnim
 				ImGuiExtended::Icon(ICON_FA_QUESTION_CIRCLE, false, buttonSize.y);
 				if (ImGui::IsItemHovered()) {
 					ImGui::BeginTooltip();
-					int frame = ImGui::GetFrameCount()/4;
+					int frame = ImGui::GetFrameCount()/6;
+					std::vector<TextureHandle> &gif = previewAnimations[i];
 					uint32 textureID = TextureCache::getTexture(gif[frame%gif.size()]).graphicsId;
-					ImGui::Text("%s",(Animation::getAnimationToolTip(static_cast<AnimTypeV1>(i))+"\nTODO: Implement a preview window to show what this does.").c_str());
+					ImGui::Text("%s",(Animation::getAnimationToolTip(static_cast<AnimTypeV1>(i))).c_str());
 					ImGui::Image(reinterpret_cast<ImTextureID>(static_cast<intptr_t>(textureID)), ImVec2(256,144), ImVec2(0,0) ,ImVec2(1,1),ImVec4(1, 1, 1, 1));
 					ImGui::EndTooltip();
 				}
@@ -63,8 +80,10 @@ namespace MathAnim
 
 		void free()
 		{
-			for (TextureHandle h : gif) {
-				TextureCache::unloadTexture(h);
+			for (auto &gif : previewAnimations) {
+				for (TextureHandle t:gif) {
+					TextureCache::unloadTexture(t);
+				}
 			}
 		}
 	}
